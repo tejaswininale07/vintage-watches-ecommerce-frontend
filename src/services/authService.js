@@ -136,20 +136,16 @@ const logout = () => {
 
 const getProfile = async (token) => {
     try {
-        const token = localStorage.getItem("accessToken");
-        if (!token) throw new Error("No token found. Please log in again.");
-
+        // const token = localStorage.getItem("accessToken");
+        // if (!token) throw new Error("No token found. Please log in again.");
+        console.log("Token from service",token );
         const response = await axios.get(`${API_URL}/profile`, {
-            
             headers: {
-              
-                Authorization: `Bearer ${token}`,
+              Authorization: `Bearer ${token}`,
             },
         });
-
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.message || "Failed to fetch profile.");
-        return data;
+        console.log("Response is",response);
+        return response.data.profile;
     } catch (error) {
         console.error("Error in auth.service.getProfile:", error);
         throw error;
@@ -161,26 +157,25 @@ const getProfile = async (token) => {
  */
 
 const updateProfile = async (email, token) => {
-    try {
-const token = localStorage.getItem("accessToken");
-        if (!token) throw new Error("No token found. Please log in again.");
+  if (!token) throw new Error("No token found. Please log in again.");
 
-        const response = await axios.put(`${API_URL}/profile-update`, {
-            
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`,
-            },
-            body: JSON.stringify({ email }),
-        });
+  try {
+    const response = await axios.put(
+      `${API_URL}/profile-update`,
+      { email },
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
 
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.message || "Failed to update profile.");
-        return data;
-    } catch (error) {
-        console.error("Error in auth.service.updateProfile:", error);
-        throw error;
-    }
+    return response.data;
+  } catch (error) {
+    console.error("Error in auth.service.updateProfile:", error);
+    throw error;
+  }
 };
 
 // This objeect bundles all the authentication function together.
